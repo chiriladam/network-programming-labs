@@ -101,8 +101,18 @@ Errors: `UNAUTHENTICATED`, `PERMISSION_DENIED`, `INVALID_ARGUMENT`, `INTERNAL`.
 
 ## Tested (Part 1)
 
+
 200 messages from two publishers at the same time (20 requests in parallel each): 200 different ids, 1–200 in order,
 the same at both subscribers. A subscriber killed with `kill -9` is forgotten at the next write, the others go on.
 Broker killed with `kill -9` and started again: nothing lost, ids go on, the subscribers reconnect by themselves.
 No token / unknown token → 401, other topic or other sender → 403, bad JSON, missing fields, 1001 characters,
 70 KB, bad topic name, wrong method, unknown path → 400 / 413 / 405 / 404, all logged.
+
+## Tested (Part 2)
+
+The same tests over gRPC (the jar built on Windows with `mvnw package`): delivery to two subscribers,
+200 publishes in parallel from a **Python** gRPC client generated from the same `broker.proto` (200 different ids, in
+order at both subscribers; it also shows that the contract works across languages), `UNAUTHENTICATED` without a token
+or with an unknown one, `PERMISSION_DENIED` for another topic, `INVALID_ARGUMENT` for a bad topic or an empty body,
+a subscriber killed with `kill -9` (forgotten at once: "stream cancelled"), and the broker killed and restarted
+(ids go on, the subscriber reconnects with `after` and gets the message published while it was away).
