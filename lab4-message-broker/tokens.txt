@@ -1,0 +1,6 @@
+# Task 3: the publishers that the broker knows. Only publishing needs a token.
+# token                     publisher   topics it may publish to (comma-separated, * = all)
+teacher-7Hq2xP9cLm4v        teacher     grades,news
+ana-Ks83nB2qWz5e            Ana         news
+augustin-Rt6yUe1oPa9d       Augustin    news,orders
+chiril-Gx4hJk7lMn2b         Chiril      *

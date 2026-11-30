@@ -1,0 +1,60 @@
+// Part 2: the contract of the broker. The code of the broker, the publisher
+// and the subscriber is generated from this file (by protoc, during the build).
+syntax = "proto3";
+package broker;
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;       // one Java class per message
+option java_package = "broker";
+option java_outer_classname = "BrokerProto";
+
+service Broker {
+  // one request, one answer
+  rpc Publish (PublishRequest) returns (PublishReply);
+  // one request, a stream of answers
+  rpc Subscribe (SubscribeRequest) returns (stream Message);
+  // the topics, and their sizes
+  rpc ListTopics (ListTopicsRequest) returns (ListTopicsReply);
+}
+
+message Message {
+  int64 id = 1;
+  string topic = 2;
+  string sender = 3;
+  string body = 4;
+  google.protobuf.Timestamp time = 5;
+}
+
+// ---- ours
+
+// The token is not here: it travels in the metadata "authorization: Bearer <token>".
+message PublishRequest {
+  string topic = 1;
+  string sender = 2;
+  string body = 3;
+}
+
+message PublishReply {
+  int64 id = 1;                          // the id that the broker gave the message
+  Message message = 2;                   // the whole message, with its time
+}
+
+message SubscribeRequest {
+  string topic = 1;
+  // Not set: only the new messages. Set to N: first the stored messages with
+  // id > N, then the new ones (a subscriber that connects again misses nothing).
+  optional int64 after = 2;
+}
+
+message ListTopicsRequest {
+}
+
+message TopicInfo {
+  string topic = 1;
+  int64 messages = 2;                    // how many messages it has
+  int32 subscribers = 3;                 // how many subscribers are connected now
+}
+
+message ListTopicsReply {
+  repeated TopicInfo topics = 1;
+}
