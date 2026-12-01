@@ -37,7 +37,10 @@ public final class GrpcSubscriber {
 
         while (true) {
             try {
-                if (lastId < 0) lastId = currentLastId(stub, topic);   // the first time: only what comes after now
+                // ListTopics first: a gRPC stream connects only when the first message is read,
+                // so this short call is what shows us now whether the broker is there.
+                long now = currentLastId(stub, topic);
+                if (lastId < 0) lastId = now;                // the first time: only what comes after now
                 Iterator<broker.Message> stream = stub.subscribe(
                         SubscribeRequest.newBuilder().setTopic(topic).setAfter(lastId).build());
                 System.out.println("* Subscribed to " + topic + " at " + target + " (from id " + (lastId + 1)
